@@ -9,6 +9,8 @@ export interface OverviewSummary {
 export interface TopItem {
   name: string;
   count: number;
+  serious?: number;
+  non_serious?: number;
 }
 
 export interface Overview {
@@ -46,6 +48,8 @@ export interface Drug {
 export interface ReactionCount {
   reaction_name: string;
   count: number;
+  serious?: number;
+  non_serious?: number;
 }
 
 export interface DrugDetail extends Drug {

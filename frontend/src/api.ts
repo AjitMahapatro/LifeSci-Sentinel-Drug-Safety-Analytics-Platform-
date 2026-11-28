@@ -45,7 +45,7 @@ export const api = {
     request<DrugDetail>(`/api/drugs/${encodeURIComponent(name)}`),
 
   drugReactions: (name: string) =>
-    request<{ drug_name: string; reactions: { reaction_name: string; count: number }[] }>(
+    request<{ drug_name: string; reactions: { reaction_name: string; count: number; serious?: number; non_serious?: number }[] }>(
       `/api/drugs/${encodeURIComponent(name)}/reactions`
     ),
 

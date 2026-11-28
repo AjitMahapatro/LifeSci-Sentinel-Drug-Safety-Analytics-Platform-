@@ -8,7 +8,7 @@ const SUGGESTIONS = [
   "Why is HUMIRA high priority?",
   "Compare LIPITOR and HUMIRA.",
   "What are the top reactions?",
-  "What changed in reporting over time?",
+  "How many reporting trends are available?",
 ];
 
 interface Message {
@@ -56,7 +56,7 @@ export function AiPage() {
         </p>
       </div>
 
-      <Card title="Suggested questions">
+      <Card title="Suggested questions" subtitle="Examples of supported grounded-data queries.">
         <div className="flex flex-wrap gap-2">
           {SUGGESTIONS.map((q) => (
             <button
@@ -70,7 +70,7 @@ export function AiPage() {
         </div>
       </Card>
 
-      <div className="card flex h-[26rem] flex-col">
+      <div className="card flex h-[32rem] flex-col">
         <div className="flex-1 space-y-4 overflow-y-auto p-4">
           {messages.length === 0 && (
             <p className="pt-8 text-center text-sm text-slate-400">

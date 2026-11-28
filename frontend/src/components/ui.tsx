@@ -102,25 +102,52 @@ export function KpiCard({
 
 export function Card({
   title,
+  subtitle,
   children,
   action,
   className = "",
 }: {
   title?: string;
+  subtitle?: string;
   children: ReactNode;
   action?: ReactNode;
   className?: string;
 }) {
   return (
-    <section className={`card ${className}`}>
+    <section className={`card overflow-hidden ${className}`}>
       {title && (
-        <div className="card-header flex items-center justify-between">
-          <h2 className="text-sm font-semibold text-slate-800">{title}</h2>
+        <div className="card-header flex items-start justify-between gap-4">
+          <div>
+            <h2 className="text-sm font-semibold text-slate-800">{title}</h2>
+            {subtitle && (
+              <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">{subtitle}</p>
+            )}
+          </div>
           {action}
         </div>
       )}
       <div className="p-4">{children}</div>
     </section>
+  );
+}
+
+export function PageHeader({
+  title,
+  subtitle,
+  action,
+}: {
+  title: string;
+  subtitle: string;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5 dark:border-slate-800">
+      <div>
+        <h1 className="text-2xl font-semibold text-slate-950 dark:text-slate-100">{title}</h1>
+        <p className="mt-1 max-w-3xl text-sm text-slate-500 dark:text-slate-400">{subtitle}</p>
+      </div>
+      {action}
+    </div>
   );
 }
 

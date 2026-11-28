@@ -107,7 +107,11 @@ class DatabaseService:
         }
         top_drugs = self._query(
             """
-            SELECT d.drug_name AS name, COUNT(*) AS count
+            SELECT
+              d.drug_name AS name,
+              COUNT(*) AS count,
+              COUNT(CASE WHEN f.serious = 1 THEN 1 END) AS serious,
+              COUNT(CASE WHEN f.serious <> 1 OR f.serious IS NULL THEN 1 END) AS non_serious
             FROM warehouse.fact_drug_safety_events f
             JOIN warehouse.dim_drug d ON d.drug_key = f.drug_key
             GROUP BY d.drug_name
@@ -117,9 +121,14 @@ class DatabaseService:
         )
         top_reactions = self._query(
             """
-            SELECT r.reaction_name AS name, COUNT(*) AS count
+            SELECT
+              r.reaction_name AS name,
+              COUNT(DISTINCT fer.event_id) AS count,
+              COUNT(DISTINCT CASE WHEN f.serious = 1 THEN fer.event_id END) AS serious,
+              COUNT(DISTINCT CASE WHEN f.serious <> 1 OR f.serious IS NULL THEN fer.event_id END) AS non_serious
             FROM warehouse.fact_event_reaction fer
             JOIN warehouse.dim_reaction r ON r.reaction_key = fer.reaction_key
+            JOIN warehouse.fact_drug_safety_events f ON f.event_id = fer.event_id
             GROUP BY r.reaction_name
             ORDER BY count DESC
             LIMIT 10
@@ -264,7 +273,11 @@ class DatabaseService:
     def drug_reactions(self, drug_name: str) -> list[dict[str, Any]]:
         return self._query(
             """
-            SELECT r.reaction_name, COUNT(*) AS count
+            SELECT
+              r.reaction_name,
+              COUNT(DISTINCT fer.event_id) AS count,
+              COUNT(DISTINCT CASE WHEN f.serious = 1 THEN fer.event_id END) AS serious,
+              COUNT(DISTINCT CASE WHEN f.serious <> 1 OR f.serious IS NULL THEN fer.event_id END) AS non_serious
             FROM warehouse.fact_drug_safety_events f
             JOIN warehouse.dim_drug d ON d.drug_key = f.drug_key
             JOIN warehouse.fact_event_reaction fer ON fer.event_id = f.event_id

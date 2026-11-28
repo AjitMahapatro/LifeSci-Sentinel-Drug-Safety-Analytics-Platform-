@@ -44,6 +44,8 @@ class TrendPoint(BaseModel):
 class TopItem(BaseModel):
     name: str
     count: int
+    serious: Optional[int] = 0
+    non_serious: Optional[int] = 0
 
 
 class AnalyticsOverview(BaseModel):
@@ -81,6 +83,8 @@ class DrugList(BaseModel):
 class ReactionDetail(BaseModel):
     reaction_name: str
     count: int
+    serious: Optional[int] = 0
+    non_serious: Optional[int] = 0
 
 
 class DrugReactions(BaseModel):

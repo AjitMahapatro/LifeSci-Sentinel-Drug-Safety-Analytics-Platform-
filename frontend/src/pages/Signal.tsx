@@ -1,7 +1,6 @@
 import { useParams } from "react-router-dom";
 import { api } from "../api";
 import { useFetch } from "../hooks/useFetch";
-import { TrendChart } from "../components/charts";
 import {
   Card,
   EmptyState,
@@ -30,14 +29,12 @@ export function SignalPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <div className="flex items-center gap-3">
-          <h1 className="text-xl font-semibold text-slate-900">Signal Investigation</h1>
-          <RiskBadge level={s.risk_level} />
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-5 dark:border-slate-800">
+        <div>
+          <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Drug-reaction investigation</div>
+          <h1 className="mt-1 text-2xl font-semibold text-slate-950 dark:text-slate-100">{s.drug} / {s.reaction}</h1>
         </div>
-        <p className="text-sm text-slate-500">
-          {s.drug} &nbsp;/&nbsp; {s.reaction}
-        </p>
+        <RiskBadge level={s.risk_level} />
       </div>
 
       <div className="card p-4">
@@ -92,12 +89,16 @@ export function SignalPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card title="Why Was This Flagged?">
-          <ul className="list-disc space-y-1 pl-5 text-sm text-slate-600">
-            {(s.rationale ?? []).map((r, i) => (
-              <li key={i}>{r}</li>
-            ))}
-          </ul>
+        <Card title="Analytical Summary" subtitle="Why this drug-reaction combination may deserve review.">
+          <p className="text-sm leading-6 text-slate-700 dark:text-slate-300">
+            This combination contains <strong>{s.reports.toLocaleString()} reports</strong>, including <strong>{s.serious_reports.toLocaleString()} marked serious</strong>. The observed serious-report rate is <strong>{(s.serious_rate * 100).toFixed(1)}%</strong>, and the combination is classified <strong>{s.risk_level}</strong>. These results are review signals only and do not establish causality or clinical risk.
+          </p>
+          <details className="mt-3 rounded border border-slate-200 px-3 py-2 text-xs dark:border-slate-700">
+            <summary className="cursor-pointer font-semibold text-slate-600 dark:text-slate-300">Methodology and rationale</summary>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-slate-500 dark:text-slate-400">
+              {(s.rationale ?? []).map((r, i) => <li key={i}>{r}</li>)}
+            </ul>
+          </details>
         </Card>
 
         <Card title="Data Quality">
@@ -117,14 +118,6 @@ export function SignalPage() {
           </ul>
         </Card>
       </div>
-
-      <Card title="Reporting Trend">
-        {s.reporting_trend?.length ? (
-          <TrendChart points={s.reporting_trend} />
-        ) : (
-          <EmptyState message="No trend data for this signal." />
-        )}
-      </Card>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card title="Associated Reactions">

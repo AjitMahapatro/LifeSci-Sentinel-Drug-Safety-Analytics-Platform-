@@ -317,13 +317,14 @@ cp .env.example .env
 # edit .env with your DB credentials
 
 # 4. Run ETL pipeline (optional re-run)
-python src/ingestion/openfda_ingest.py
-python src/transformation/silver_drug_safety.py
-python src/database/load_all.py
+python -m src.ingestion.openfda_ingest.py
+python -m src.transformation.silver_drug_safety
+python -m src.database.load_all
 
 # 5. Run the API
 uvicorn api.main:app --reload
 ```
+
 
 ### Frontend
 ```bash
