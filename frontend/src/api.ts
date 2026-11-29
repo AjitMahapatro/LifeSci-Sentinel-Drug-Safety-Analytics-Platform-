@@ -8,7 +8,9 @@ import type {
   SignalInvestigation,
 } from "./types";
 
-const BASE = ""; // Vite dev proxy forwards /api to FastAPI
+// Empty locally: Vite's development proxy forwards requests to FastAPI.
+// In a split production deployment, set VITE_API_URL to the public API URL.
+const BASE = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${path}`, init);
