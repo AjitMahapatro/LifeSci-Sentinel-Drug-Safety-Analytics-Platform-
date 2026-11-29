@@ -26,6 +26,7 @@ export function SignalPage() {
   const s = data;
   const dq = s.data_quality ?? {};
   const dqStatus = dq.status ?? "UNKNOWN";
+  const hasLimitedEvidence = s.reports < 5;
 
   return (
     <div className="space-y-6">
@@ -39,7 +40,7 @@ export function SignalPage() {
 
       <div className="card p-4">
         <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">
-          Signal Identity
+          Investigation scope
         </h2>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <div>
@@ -51,14 +52,15 @@ export function SignalPage() {
             <div className="font-medium text-slate-800">{s.reaction}</div>
           </div>
           <div>
-            <div className="kpi-label">Risk Level</div>
+            <div className="kpi-label">Triage classification</div>
             <RiskBadge level={s.risk_level} />
           </div>
           <div>
-            <div className="kpi-label">Priority Score</div>
+            <div className="kpi-label">Drug-level priority score</div>
             <div className="font-semibold text-slate-900">
               {s.priority_score.toFixed(2)}
             </div>
+            <div className="mt-1 text-xs text-slate-500">Calculated across all {s.drug} reports</div>
           </div>
         </div>
       </div>
@@ -89,10 +91,15 @@ export function SignalPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card title="Analytical Summary" subtitle="Why this drug-reaction combination may deserve review.">
+        <Card title="Selected-pair evidence" subtitle="Evidence for this exact drug and reaction pair.">
           <p className="text-sm leading-6 text-slate-700 dark:text-slate-300">
-            This combination contains <strong>{s.reports.toLocaleString()} reports</strong>, including <strong>{s.serious_reports.toLocaleString()} marked serious</strong>. The observed serious-report rate is <strong>{(s.serious_rate * 100).toFixed(1)}%</strong>, and the combination is classified <strong>{s.risk_level}</strong>. These results are review signals only and do not establish causality or clinical risk.
+            This pair appears in <strong>{s.reports.toLocaleString()} reports</strong>, including <strong>{s.serious_reports.toLocaleString()} marked serious</strong>. Its observed serious-report rate is <strong>{(s.serious_rate * 100).toFixed(1)}%</strong>. The <strong>{s.risk_level}</strong> triage classification uses both this pair's evidence and the <strong>{s.drug}</strong> drug-level priority score of <strong>{s.priority_score.toFixed(2)}</strong>; it is not a causal finding.
           </p>
+          {hasLimitedEvidence && (
+            <p className="mt-3 rounded border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+              Limited evidence: this pair has fewer than 5 reports. Use it as a triage prompt, then review case-level clinical evidence outside this dashboard.
+            </p>
+          )}
           <details className="mt-3 rounded border border-slate-200 px-3 py-2 text-xs dark:border-slate-700">
             <summary className="cursor-pointer font-semibold text-slate-600 dark:text-slate-300">Methodology and rationale</summary>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-slate-500 dark:text-slate-400">
@@ -120,7 +127,10 @@ export function SignalPage() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card title="Associated Reactions">
+        <Card
+          title={`Other reactions reported for ${s.drug}`}
+          subtitle="Across all reports where this is the first-listed drug. Counts are reports; this is context, not a causal association."
+        >
           {s.associated_reactions?.length ? (
             <ul className="divide-y divide-slate-100 text-sm">
               {(s.associated_reactions ?? []).slice(0, 10).map((r) => (
@@ -134,7 +144,10 @@ export function SignalPage() {
             <EmptyState message="No associated reactions." />
           )}
         </Card>
-        <Card title="Associated Drugs">
+        <Card
+          title={`Other first-listed drugs reported with ${s.reaction}`}
+          subtitle="Across all reports containing this reaction. These drugs are not necessarily co-administered with the selected drug."
+        >
           {s.associated_drugs?.length ? (
             <ul className="divide-y divide-slate-100 text-sm">
               {(s.associated_drugs ?? []).slice(0, 10).map((d) => (
@@ -150,11 +163,9 @@ export function SignalPage() {
         </Card>
       </div>
 
-      <Card title="Interpretation">
-        <p className="text-sm text-slate-600">
-          This represents an <strong>analytical safety signal</strong> requiring
-          further investigation. It does not establish causality, clinical risk,
-          or a regulatory conclusion.
+      <Card title="How an analyst should use this view">
+        <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">
+          Start with the selected-pair evidence, then use the two contextual lists to decide whether the pattern is isolated or part of a broader reporting profile. The next step is case-level clinical review—such as indication, concomitant medicines, timing, and case versioning—before drawing any safety conclusion.
         </p>
       </Card>
     </div>
