@@ -163,8 +163,9 @@ export function TreemapChart({
           stroke={dark ? "#111827" : "#ffffff"}
           content={({ x, y, width, height, index, name, size }: any) => (
             <g>
+              <title>{`${String(name)}: ${Number(size).toLocaleString()} reports`}</title>
               <rect x={x} y={y} width={width} height={height} fill={palette[index % palette.length]} opacity={0.92} rx={3} />
-              {width > 90 && height > 42 && (
+              {width > 52 && height > 30 && (
                 <>
                   <text
                     x={x + 8}
@@ -173,23 +174,27 @@ export function TreemapChart({
                     stroke="#0f172a"
                     strokeWidth={2}
                     paintOrder="stroke"
-                    fontSize={12}
+                    fontSize={width < 88 ? 10 : 12}
                     fontWeight={800}
+                    textLength={Math.min(Math.max(0, width - 14), String(name).length * (width < 88 ? 6 : 7))}
+                    lengthAdjust="spacingAndGlyphs"
                   >
                     {String(name).length > 18 ? `${String(name).slice(0, 17)}…` : name}
                   </text>
-                  <text
-                    x={x + 8}
-                    y={y + 38}
-                    fill="#f8fafc"
-                    stroke="#0f172a"
-                    strokeWidth={1.5}
-                    paintOrder="stroke"
-                    fontSize={11}
-                    fontWeight={700}
-                  >
-                    {Number(size).toLocaleString()} reports
-                  </text>
+                  {width >= 70 && (
+                    <text
+                      x={x + 8}
+                      y={y + 38}
+                      fill="#f8fafc"
+                      stroke="#0f172a"
+                      strokeWidth={1.5}
+                      paintOrder="stroke"
+                      fontSize={width < 88 ? 9 : 11}
+                      fontWeight={700}
+                    >
+                      {Number(size).toLocaleString()} reports
+                    </text>
+                  )}
                 </>
               )}
             </g>
