@@ -181,20 +181,18 @@ export function TreemapChart({
                   >
                     {String(name).length > 18 ? `${String(name).slice(0, 17)}…` : name}
                   </text>
-                  {width >= 70 && (
-                    <text
-                      x={x + 8}
-                      y={y + 38}
-                      fill="#f8fafc"
-                      stroke="#0f172a"
-                      strokeWidth={1.5}
-                      paintOrder="stroke"
-                      fontSize={width < 88 ? 9 : 11}
-                      fontWeight={700}
-                    >
-                      {Number(size).toLocaleString()} reports
-                    </text>
-                  )}
+                  <text
+                    x={x + 8}
+                    y={y + 38}
+                    fill="#f8fafc"
+                    stroke="#0f172a"
+                    strokeWidth={1.5}
+                    paintOrder="stroke"
+                    fontSize={width < 70 ? 8 : width < 88 ? 9 : 11}
+                    fontWeight={700}
+                  >
+                    {Number(size).toLocaleString()} {width < 70 ? "rpt" : "reports"}
+                  </text>
                 </>
               )}
             </g>
